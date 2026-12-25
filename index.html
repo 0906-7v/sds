@@ -548,15 +548,28 @@ window.addEventListener('keydown', (e) => {
             }
         }
 
+        let GESTURE_MODEL_STATE = 'idle', lastGrabAt = 0;
+        function setCamMsg(txt) { const m = document.getElementById('cam-msg'); if (m) m.innerText = txt; }
         async function initMediaPipe() {
-            await startCamera();
+            const ok = await startCamera();
+            if (!ok) { GESTURE_MODEL_STATE = 'failed'; return; }
+            GESTURE_MODEL_STATE = 'loading';
+            setCamMsg('手势模型加载中…（首次约需数秒）');
             try {
                 const v = await FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
                 const opts = (delegate) => ({ baseOptions: { modelAssetPath: "./vendor/mediapipe/hand_landmarker.task", delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
                 try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("GPU")); }
                 catch (errGPU) { console.warn('GPU delegate failed, retry CPU', errGPU); handLandmarker = await HandLandmarker.createFromOptions(v, opts("CPU")); }
+                GESTURE_MODEL_STATE = 'ready';
+                setCamMsg('手势已就绪 · 把手放在镜头前 20-30cm');
                 predictWebcam();
-            } catch (e) { console.warn('hand model failed', e); }
+            } catch (e) {
+                console.warn('hand model failed', e);
+                GESTURE_MODEL_STATE = 'failed';
+                setCamMsg('手势模型加载失败 · 点「重试」：' + String(e && e.message || e).slice(0, 60));
+                const btn = document.getElementById('cam-retry');
+                if (btn) btn.classList.add('show');
+            }
         }
 
         (function bindCamRetry() {
@@ -569,7 +582,38 @@ window.addEventListener('keydown', (e) => {
         });
         function renderWebcamPreview(){const c=document.getElementById('webcam-canvas'),x=c.getContext('2d',{willReadFrequently:true});function d(){if(videoElement.readyState>=2)x.drawImage(videoElement,0,0,c.width,c.height);requestAnimationFrame(d)}d()}
         let lvt=-1,lastDetect=0;async function predictWebcam(){if(videoElement&&handLandmarker&&videoElement.readyState>=2&&videoElement.currentTime!==lvt){const now=performance.now();if(now-lastDetect>=(IS_MOBILE?70:33)){lastDetect=now;lvt=videoElement.currentTime;try{const r=handLandmarker.detectForVideo(videoElement,now);processGestures(r);refreshHint();document.getElementById('cam-status').classList.toggle('active',r.landmarks.length>0);}catch(e){console.warn(e);}}}requestAnimationFrame(predictWebcam);}
-        function processGestures(r){if(r.landmarks&&r.landmarks.length>0){STATE.hand.detected=true;const lm=r.landmarks[0];STATE.hand.x=(lm[9].x-0.5)*2;STATE.hand.y=(lm[9].y-0.5)*2;const thumb=lm[4],index=lm[8],wrist=lm[0],middle=lm[12];const pd=Math.hypot(thumb.x-index.x,thumb.y-index.y);const od=Math.hypot(middle.x-wrist.x,middle.y-wrist.y);if(STATE.mode==='FOCUS'){if(pd>0.1)setMode('SCATTER');return;}if(pd<0.05&&STATE.mode!=='FOCUS')triggerPhotoGrab();else if(od>0.4)setMode('SCATTER');else if(od<0.2)setMode('TREE');}else STATE.hand.detected=false;}
+        function processGestures(r){
+            if(r.landmarks&&r.landmarks.length>0){
+                STATE.hand.detected=true;
+                const lm=r.landmarks[0];
+                STATE.hand.x=(lm[9].x-0.5)*2;
+                STATE.hand.y=(lm[9].y-0.5)*2;
+                const thumb=lm[4],index=lm[8],wrist=lm[0],middle=lm[12];
+                const pd=Math.hypot(thumb.x-index.x,thumb.y-index.y);
+                const od=Math.hypot(middle.x-wrist.x,middle.y-wrist.y);
+                if(STATE.mode==='FOCUS'){
+                    setCamMsg('手势：捏合释放 · 散开');
+                    if(pd>0.08)setMode('SCATTER');
+                    return;
+                }
+                if(pd<0.075){
+                    setCamMsg('手势：捏合 · 抓取照片');
+                    const now=performance.now();
+                    if(now-lastGrabAt>1200){lastGrabAt=now;triggerPhotoGrab();}
+                } else if(od>0.32){
+                    setCamMsg('手势：张开手掌 · 散开');
+                    setMode('SCATTER');
+                } else if(od<0.24){
+                    setCamMsg('手势：握拳 · 聚合');
+                    setMode('TREE');
+                } else {
+                    setCamMsg('手势：已识别到手 · 捏合 / 张开 / 握拳');
+                }
+            } else {
+                STATE.hand.detected=false;
+                if(GESTURE_MODEL_STATE==='ready') setCamMsg('手势已就绪 · 把手放在镜头前 20-30cm');
+            }
+        }
 
         window.setupEvents=()=>{
             window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);composer.setSize(window.innerWidth,window.innerHeight)});
