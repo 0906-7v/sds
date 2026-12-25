@@ -252,18 +252,18 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
             const loader = document.getElementById('loader');
             if(loader) { loader.style.opacity = 0; setTimeout(() => loader.remove(), 500); }
 
-            initMediaPipe(); 
-            (async()=>{
-                try {
-                    await initDB();
-                    if(!EXPORTED_DATA) loadTextConfig();
-                    const ps=await loadPhotosFromDB(); 
-                    if(ps?.length>0){ photoMeshGroup.clear(); particleSystem=particleSystem.filter(p=>p.type!=='PHOTO'); ps.forEach(i=>createPhotoTexture(i.data, i.id)); } 
-                    const ms=await loadMusicFromDB(); 
-                    if(ms){ bgmAudio.src=URL.createObjectURL(ms); if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } 
-                } catch(e){console.warn(e);}
-            })();
+            try {
+                await initDB();
+                if(!EXPORTED_DATA) loadTextConfig();
+                
+                const ps=await loadPhotosFromDB(); 
+                if(ps?.length>0){ photoMeshGroup.clear(); particleSystem=particleSystem.filter(p=>p.type!=='PHOTO'); ps.forEach(i=>createPhotoTexture(i.data, i.id)); } 
+                
+                const ms=await loadMusicFromDB(); 
+                if(ms){ bgmAudio.src=URL.createObjectURL(ms); if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } 
+            } catch(e){console.warn(e);}
             
+            initMediaPipe(); 
             initDraggableTitle();
             
             setMode('TREE');
@@ -549,7 +549,7 @@ window.addEventListener('keydown', (e) => {
                 try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("GPU")); }
                 catch (errGPU) { console.warn('GPU delegate failed, retry CPU', errGPU); handLandmarker = await HandLandmarker.createFromOptions(v, opts("CPU")); }
                 predictWebcam();
-            } catch (e) { console.warn('hand model failed', e); setCamState('error', '手势模型加载失败: ' + (e && e.message ? e.message : String(e))); }
+            } catch (e) { console.warn('hand model failed', e); }
         }
 
         (function bindCamRetry() {
