@@ -183,7 +183,14 @@
     
         #music-hint { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 10px 20px; border-radius: 999px; background: rgba(20,20,25,.72); border: 1px solid rgba(212,175,55,.45); color: #fceea7; font-size: 13px; letter-spacing: 1px; backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0,0,0,.5); cursor: pointer; transition: opacity .5s; }
         #music-hint.gone { opacity: 0; pointer-events: none; }
-    </style><div id="music-hint">♪ 点击任意位置播放《Baby》 · 27 张回忆已挂上圣诞树</div>
+    </style><div id="music-hint">♪ 点击任意位置播放《Boyfriend》 · 32 张回忆已挂上圣诞树</div>
+    <script src="./data/photos-1.js"></script>
+<script src="./data/photos-2.js"></script>
+<script src="./data/music-1.js"></script>
+<script src="./data/music-2.js"></script>
+<script src="./data/music-3.js"></script>
+<script src="./data/music-4.js"></script>
+<script>window.__MUSIC_DATA__="data:audio/mpeg;base64,"+(window.__MUSIC_PARTS__||[]).join("");</script>
     <script type="importmap">
         { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/", "@mediapipe/tasks-vision": "./vendor/mediapipe/vision_bundle.mjs" } }
     </script></head><body><div id="loader"><div class="spinner"></div><div class="loader-text">SYSTEM INITIALIZING</div></div><div id="canvas-container"></div><div id="title-container"><h1 id="display-line1" class="title-line">Merry</h1><h1 id="display-line2" class="title-line">Christmas</h1></div><div id="ui-layer"><div id="top-right-controls"><button class="elegant-btn glass-panel" id="fs-btn" onclick="toggleFullScreen()" style="padding: 6px 12px;">⛶ 全屏显示</button><button class="elegant-btn glass-panel" id="toggle-ui-btn" onclick="toggleUI()" style="padding: 6px 12px;">👁 隐藏界面</button></div><div id="left-sidebar"><div class="top-left-panel glass-panel"><div class="ui-title-main">场景定制</div> 
@@ -212,8 +219,8 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 interaction: { rotationSpeed: 1.4, grabRadius: 0.25 }
             },
             text: { fontKey: 'style3', line1: 'Merry', line2: 'Christmas', size: 100, color: '#fceea7' },
-            photos: [{"id": "photo-01", "data": "./photos/01.jpg"}, {"id": "photo-02", "data": "./photos/02.jpg"}, {"id": "photo-03", "data": "./photos/03.jpg"}, {"id": "photo-04", "data": "./photos/04.jpg"}, {"id": "photo-05", "data": "./photos/05.jpg"}, {"id": "photo-06", "data": "./photos/06.jpg"}, {"id": "photo-07", "data": "./photos/07.jpg"}, {"id": "photo-08", "data": "./photos/08.jpg"}, {"id": "photo-09", "data": "./photos/09.jpg"}, {"id": "photo-10", "data": "./photos/10.jpg"}, {"id": "photo-11", "data": "./photos/11.jpg"}, {"id": "photo-12", "data": "./photos/12.jpg"}, {"id": "photo-13", "data": "./photos/13.jpg"}, {"id": "photo-14", "data": "./photos/14.jpg"}, {"id": "photo-15", "data": "./photos/15.jpg"}, {"id": "photo-16", "data": "./photos/16.jpg"}, {"id": "photo-17", "data": "./photos/17.jpg"}, {"id": "photo-18", "data": "./photos/18.jpg"}, {"id": "photo-19", "data": "./photos/19.jpg"}, {"id": "photo-20", "data": "./photos/20.jpg"}, {"id": "photo-21", "data": "./photos/21.jpg"}, {"id": "photo-22", "data": "./photos/22.jpg"}, {"id": "photo-23", "data": "./photos/23.jpg"}, {"id": "photo-24", "data": "./photos/24.jpg"}, {"id": "photo-25", "data": "./photos/25.jpg"}, {"id": "photo-26", "data": "./photos/26.jpg"}, {"id": "photo-27", "data": "./photos/27.jpg"}],
-            music: './music/baby.mp3'
+            photos: (window.__PHOTOS_DATA__||[]),
+            music: (window.__MUSIC_DATA__||null)
         };
 
         let CONFIG = {
